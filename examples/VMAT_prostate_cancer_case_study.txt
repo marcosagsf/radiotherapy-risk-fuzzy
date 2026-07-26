@@ -1,0 +1,112 @@
+===========================================================================
+  WORKED EXAMPLE — VMAT Prostate Cancer Case Study (Section IV.D)
+  Methodology for Risk Calculation in Radiotherapy Techniques
+  NT25-441251850929 | Nuclear Technology (Taylor & Francis)
+===========================================================================
+
+This file shows the exact inputs and expected outputs for each script,
+reproducing the case study described in Section IV.D of the article.
+
+The audit scenario covers a VMAT protocol for prostate cancer in a
+regional radiotherapy centre (N_b = 5 barriers at each robustness level).
+
+---------------------------------------------------------------------------
+STEP 1 — D2 RESULTS USED AS INPUTS TO D3 (Uefs values, in %)
+---------------------------------------------------------------------------
+The D1 and D2 calculations (performed in the Excel workbook) yield the
+following Uefs values for the affected functional stage types:
+
+  S1 (Simulation / Human  / FR ) : Uefs = 37.3 %
+  P1 (Planning  / Human  / FR ) : Uefs = 37.3 %
+  P3 (Planning  / Human  / DB ) : Uefs = 50.1 %
+  T1 (Treatment / Human  / FR ) : Uefs = 18.6 %
+  S2 (Simulation / Tech  / FR ) : Uefs = 50.1 %
+  P4 (Planning  / Tech   / DB ) : Uefs = 25.1 %
+  P6 (Planning  / Tech   / MSv) : Uefs =  9.3 %
+  T4 (Treatment / Tech   / DB ) : Uefs = 37.3 %
+
+  All other functional stage types (S3, S4, S5, S6, P2, P5, T2, T3, T5, T6)
+  have Uefs = 0.0 % (no unavailable barriers found).
+
+---------------------------------------------------------------------------
+STEP 2 — D3: Stage Uncertainty  [run D3_stage_uncertainty.py 6 times]
+---------------------------------------------------------------------------
+The three Uefs values for each stage are entered in the order:
+  up = FR function  |  ut = DB function  |  us = MSv function
+
+  --- FzSH  →  UHRs  (Simulation, Human Reliability) ---
+  Input  up (FR , m=1): 37.3
+  Input  ut (DB , m=3):  0.0
+  Input  us (MSv, m=5):  0.0
+  Output UHRs          : 50.0 %
+
+  --- FzPH  →  UHRp  (Planning, Human Reliability) ---
+  Input  up (FR , m=1): 37.3
+  Input  ut (DB , m=3): 50.1
+  Input  us (MSv, m=5):  0.0
+  Output UHRp          : 55.1 %
+
+  --- FzTH  →  UHRt  (Treatment, Human Reliability) ---
+  Input  up (FR , m=1): 18.6
+  Input  ut (DB , m=3):  0.0
+  Input  us (MSv, m=5):  0.0
+  Output UHRt          : 29.7 %
+
+  --- FzST  →  UTRs  (Simulation, Technological Reliability) ---
+  Input  up (FR , m=2): 50.1
+  Input  ut (DB , m=4):  0.0
+  Input  us (MSv, m=6):  0.0
+  Output UTRs          : 60.6 %
+
+  --- FzPT  →  UTRp  (Planning, Technological Reliability) ---
+  Input  up (FR , m=2):  0.0
+  Input  ut (DB , m=4): 25.1
+  Input  us (MSv, m=6):  9.3
+  Output UTRp          : 26.3 %
+
+  --- FzTT  →  UTRt  (Treatment, Technological Reliability) ---
+  Input  up (FR , m=2):  0.0
+  Input  ut (DB , m=4): 37.3
+  Input  us (MSv, m=6):  0.0
+  Output UTRt          : 38.1 %
+
+---------------------------------------------------------------------------
+STEP 3 — D4: Total Uncertainty  [run D4_total_uncertainty.py 2 times]
+---------------------------------------------------------------------------
+Input ordering: up = Planning | ut = Treatment | us = Simulation
+
+  --- FzUHR  →  Total Human Reliability Uncertainty ---
+  Input  up (UHRp): 55.1
+  Input  ut (UHRt): 29.7
+  Input  us (UHRs): 50.0
+  Output UHR      : 62.2 %
+
+  --- FzUTR  →  Total Technological Reliability Uncertainty ---
+  Input  up (UTRp): 26.3
+  Input  ut (UTRt): 38.1
+  Input  us (UTRs): 60.6
+  Output UTR      : 51.5 %
+
+---------------------------------------------------------------------------
+STEP 4 — D5: Prospective Risk Tendency Indicator  [run D5_risk_indicator.py]
+---------------------------------------------------------------------------
+  Input  UHR : 62.2
+  Input  UTR : 51.5
+  Output PRTI: 74.6 %
+
+---------------------------------------------------------------------------
+INTERPRETATION
+---------------------------------------------------------------------------
+A PRTI of 74.6 % indicates substantial degradation of the defence-in-depth
+structure for this VMAT protocol. The dominant contributors are the
+VR-level gaps in P3 (independent dose calculation) and S2 (CT simulator
+daily QA), which produce Uefs values above 50 %. Corrective actions should
+prioritise functional stage types with VR-level gaps, as these carry the
+highest weight in the Sefc calculation (D2).
+
+SENSITIVITY CHECK (Table CS-4 in Section IV.D):
+  Scenario A — No gaps (all barriers available)   : PRTI =  0.0 %
+  Scenario B — Isolated gap (T1 only, n_u=1 at R) : PRTI = 24.8 %
+  Scenario C — Full audit (this case study)        : PRTI = 74.6 %
+  Scenario D — Compounded (C + 2 extra VR gaps)   : PRTI = 91.0 %
+===========================================================================
