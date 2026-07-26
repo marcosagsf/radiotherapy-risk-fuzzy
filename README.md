@@ -2,7 +2,7 @@
 
 Python scripts implementing **Dimensionings D3, D4, and D5** of the prospective risk assessment methodology described in:
 
-> Martins, C. H. Q., Lima, A. M. M., Silva, A. X., & Silva, L. P. (2026).  
+> Martins, C. H. Q., Filho, M. A. G. S., Lima, A. M. M., Silva, A. X., & Silva, L. P. (2026).  
 > *Methodology for Risk Calculation in Radiotherapy Techniques using Uncertainty Quantification through Entropy Measurement and Fuzzy Logic.*  
 > Nuclear Technology (Taylor & Francis). Manuscript NT25-441251850929.
 
